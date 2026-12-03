@@ -122,3 +122,8 @@ For real voice, set `OFFLINE_MODE=false` and `OPENAI_API_KEY`. Never commit keys
 ## Discussion prompts
 Explanation of why a graph is preferable to a single mega-agent; how reducers avoid races in parallel branches; how you resume an interrupted graph safely; how approval binds to a specific cart snapshot; why RAG cannot be authoritative for price; how you stop catalog prompt injection; how checkpoint retention interacts with privacy; how voice streaming changes backpressure/cancellation; how you measure retrieval separately from generation; and how you migrate embedding models without downtime.
 
+## Google Shopping applicability — proposed reference design
+
+![AxiomCart: Google Shopping architecture and proposed catalog relationship graph](docs/graphics/google-ads-reference.svg)
+
+This conceptual extension connects Merchant Center listings, store inventory and Shopping campaign metadata. The illustrated knowledge graph and Google integrations are **proposed**, not claims of implemented GraphRAG or live Google connectivity. This is an independent portfolio project, not affiliated with or endorsed by Google.
