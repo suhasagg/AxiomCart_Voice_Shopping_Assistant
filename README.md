@@ -375,3 +375,83 @@ Independent proposed adaptations; no live Meta integration, official affiliation
 **Expected outputs, failure handling and validation:** Gate on correct refusal and no unintended side effects; no platform performance claim.
 
 Official references: [Meta developer docs](https://developers.facebook.com/docs/) · [Graph API](https://developers.facebook.com/docs/graph-api/overview/) · [WhatsApp Business Platform](https://developers.facebook.com/documentation/business-messaging/whatsapp/overview).
+
+## Amazon / AWS engineering — repository-specific visual gallery
+
+**Amazon-style voice commerce and seller catalog grounding.** Reuse LangGraph Product/Support branches, MemorySaver, Whisper/TTS adapters and checkout approval.
+
+These are independent adaptation designs, not claims of internal Amazon architecture, live account access, deployment or measured outcomes. Verify service region, IAM, permissions, licensing and interface compatibility before implementation.
+
+### 01. Voice ingress and intent
+
+![AxiomCart_Voice_Shopping_Assistant: Voice ingress and intent](docs/graphics/amazon-aws/01-voice-ingress-and-intent.svg)
+
+**Concept and step-by-step workflow:** Transcribe speech, resolve exact item or policy intent, call correct specialist and speak verified answer. Clarify uncertain model numbers.
+
+**Diagram reading guide:** Spoken request → Speech adapter → Typed intent → Product or support → Spoken grounded answer. Arrows show the conceptual processing order; parallel branches, alternative paths and checks follow the workflow explanation.
+
+**How to adapt the current repository:** Keep Whisper/OpenAI TTS baseline; add Amazon Transcribe/Polly provider adapters with latency and language tests.
+
+**Expected outputs, failure handling and validation:** No fabricated transcript or policy; timeout returns safe partial result.
+
+### 02. Product compatibility path
+
+![AxiomCart_Voice_Shopping_Assistant: Product compatibility path](docs/graphics/amazon-aws/02-product-compatibility-path.svg)
+
+**Concept and step-by-step workflow:** Resolve exact product variant, retrieve candidates and verify compatibility through explicit attributes/edges rather than embedding similarity.
+
+**Diagram reading guide:** Retailer product → Mapped ASIN variant → Specification evidence → Accessory relationship → Verified recommendation. Arrows show the conceptual processing order; parallel branches, alternative paths and checks follow the workflow explanation.
+
+**How to adapt the current repository:** Extend catalog RAG with typed graph and approved SP-API catalog read adapter; retailer inventory remains authoritative.
+
+**Expected outputs, failure handling and validation:** Reject unknown or incompatible fit; no assumed all-Amazon catalog access.
+
+### 03. Parallel product and policy fan-in
+
+![AxiomCart_Voice_Shopping_Assistant: Parallel product and policy fan-in](docs/graphics/amazon-aws/03-parallel-product-and-policy-fan-in.svg)
+
+**Concept and step-by-step workflow:** Dispatch independent specialists, wait for both required outputs, keep citations separate and synthesize only supported claims.
+
+**Diagram reading guide:** Mixed shopping request → Product RAG → Support policy RAG → Synthesis barrier → Cited response. Arrows show the conceptual processing order; parallel branches, alternative paths and checks follow the workflow explanation.
+
+**How to adapt the current repository:** Reuse native StateGraph orchestrator and synthesizer; explicit join for new catalog retrieval branch, optional Bedrock model adapter.
+
+**Expected outputs, failure handling and validation:** Test slow support branch and missing policy; no unsupported complete answer.
+
+### 04. Cart approval and stock refresh
+
+![AxiomCart_Voice_Shopping_Assistant: Cart approval and stock refresh](docs/graphics/amazon-aws/04-cart-approval-and-stock-refresh.svg)
+
+**Concept and step-by-step workflow:** Re-read stock and price before approval; display items and total, bind decision to exact cart and revalidate on resume.
+
+**Diagram reading guide:** Proposed cart → Read current retailer price → Bind exact cart → Human approval → Manual checkout. Arrows show the conceptual processing order; parallel branches, alternative paths and checks follow the workflow explanation.
+
+**How to adapt the current repository:** Reuse checkout-like HITL and MemorySaver; SP-API catalog read is not buyer purchase authorization, keep actual checkout disabled unless implemented.
+
+**Expected outputs, failure handling and validation:** Changed price invalidates approval; replay cannot create duplicate order.
+
+### 05. Voice session reliability
+
+![AxiomCart_Voice_Shopping_Assistant: Voice session reliability](docs/graphics/amazon-aws/05-voice-session-reliability.svg)
+
+**Concept and step-by-step workflow:** Record session and deadline, cancel superseded requests, retry only safe reads and resume from scoped checkpoint.
+
+**Diagram reading guide:** Thread identity → Checkpoint → Provider timeout → Resume or clarify → Final audio. Arrows show the conceptual processing order; parallel branches, alternative paths and checks follow the workflow explanation.
+
+**How to adapt the current repository:** Reuse provider adapters and graph state; deploy optionally on AgentCore Runtime with durable store replacing local MemorySaver only after tests.
+
+**Expected outputs, failure handling and validation:** Test disconnect and stale speech response; no unsupported cloud SLA.
+
+### 06. Shopping agent evaluation
+
+![AxiomCart_Voice_Shopping_Assistant: Shopping agent evaluation](docs/graphics/amazon-aws/06-shopping-agent-evaluation.svg)
+
+**Concept and step-by-step workflow:** Script voice and catalog responses, score intent, exact variant, evidence and side effects independently.
+
+**Diagram reading guide:** Synthetic voice prompts → Variant correctness → Policy grounding → Approval integrity → Release report. Arrows show the conceptual processing order; parallel branches, alternative paths and checks follow the workflow explanation.
+
+**How to adapt the current repository:** Extend existing fixtures with mock Amazon seller catalog and Transcribe/Polly, export redacted spans to CloudWatch.
+
+**Expected outputs, failure handling and validation:** No live orders or actual Amazon account integration.
+
+References: [Bedrock AgentCore](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/) · [Nova Act](https://docs.aws.amazon.com/nova-act/latest/userguide/what-is-nova-act.html) · [Selling Partner API](https://developer-docs.amazon.com/sp-api/docs/what-is-the-selling-partner-api).
