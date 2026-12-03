@@ -126,6 +126,12 @@ Explanation of why a graph is preferable to a single mega-agent; how reducers av
 
 Voice-first Google Shopping catalog assistant. Existing speech/text orchestration with product catalog RAG, policy support and checkpointing; product graph and Merchant Center integration are proposed. These ten diagrams describe independent conceptual proposals, not live Google integration, production deployment, measured results or affiliation.
 
+### Adaptation strategy for the current repository
+
+Reuse existing LangGraph orchestrator, product and support retrieval, speech adapters, checkpointing, synthesis and checkout approval. Add Merchant API product metadata and an explicit compatibility relation layer alongside catalog RAG; Google Ads remains read-only context.
+
+Google integration references: [Google Ads reporting](https://developers.google.com/google-ads/api/docs/reporting/uireports) · [GA4 Data API](https://developers.google.com/analytics/devguides/reporting/data/v1) · [Merchant API](https://developers.google.com/merchant/api/guides/products/overview). These are proposed adapter contracts; live data access and field compatibility must be validated separately.
+
 ### 01. Voice shopping sequence
 
 ![AxiomCart_Voice_Shopping_Assistant: Voice shopping sequence](docs/graphics/google-ads/01-system-architecture.svg)
@@ -133,6 +139,12 @@ Voice-first Google Shopping catalog assistant. Existing speech/text orchestratio
 **Concept and architecture.** Voice input passes through the same authorization and grounding boundaries as text.
 
 **How to read it.** Read from left to right; preserve evidence and state across stages. Components: Spoken query; Speech-to-text; Intent router; Product and support retrieval; Speech response.
+
+**Step-by-step workflow:** Receive audio, transcribe via existing provider adapter, normalize intent, dispatch product/support capabilities, join evidence and generate response audio if requested.
+
+**How to adapt the current repository:** Reuse speech-to-text, orchestration and TTS adapters; add Merchant-derived catalog retrieval under the Product Agent, not direct campaign action.
+
+**Outputs, failure handling and validation:** Test transcription uncertainty, ambiguous model numbers and provider failure; ask for clarification rather than invent product details.
 
 ### 02. Catalog compatibility graph
 
@@ -142,6 +154,12 @@ Voice-first Google Shopping catalog assistant. Existing speech/text orchestratio
 
 **How to read it.** Nodes are domain entities and links are proposed associations or dependencies. Components: Product; Variant; Accessory; Merchant listing; Inventory record; Compatibility fact.
 
+**Step-by-step workflow:** Represent product, variant, accessory, listing and specification evidence separately; follow only explicit compatibility edges before recommending an item.
+
+**How to adapt the current repository:** Extend catalog ingestion and Product Agent retrieval with a proposed typed graph; retain vector search for candidate generation and use graph facts for compatibility verification.
+
+**Outputs, failure handling and validation:** Test variant mismatch and unknown compatibility; never infer fit from similar embeddings alone.
+
 ### 03. Mixed intent fan-out
 
 ![AxiomCart_Voice_Shopping_Assistant: Mixed intent fan-out](docs/graphics/google-ads/03-agent-workflow.svg)
@@ -149,6 +167,12 @@ Voice-first Google Shopping catalog assistant. Existing speech/text orchestratio
 **Concept and architecture.** Mixed requests require both outputs; policy and product evidence remain distinct.
 
 **How to read it.** Branches are separate inputs or analyses that must be reconciled downstream. Components: Shopping request; Product agent; Support agent; Synthesizer.
+
+**Step-by-step workflow:** Classify mixed intent, run product and support branches independently, preserve distinct outputs, then synthesize only after both required results arrive.
+
+**How to adapt the current repository:** Reuse StateGraph routing and existing synthesizer; ensure list-edge synchronization or equivalent explicit barrier when adding Merchant retrieval.
+
+**Outputs, failure handling and validation:** Test slow support response and fast product response, missing evidence and state reducer conflicts; do not return incomplete mixed answer silently.
 
 ### 04. Merchant feed normalization
 
@@ -158,6 +182,12 @@ Voice-first Google Shopping catalog assistant. Existing speech/text orchestratio
 
 **How to read it.** The upper row contains sources; the lower row represents mapping and analysis. Components: Merchant Center feed; Store catalog; Inventory service; Canonical product ID; Versioned product evidence; Catalog retrieval.
 
+**Step-by-step workflow:** Read authorized Merchant processed product metadata and store catalog/inventory. Map merchant account, product identity, language/feed label, SKU and variant; normalize price and update time.
+
+**How to adapt the current repository:** Add Merchant API read-only client and a versioned catalog mapping before existing retrieval index. Keep store inventory authoritative at checkout.
+
+**Outputs, failure handling and validation:** Test collisions, conflicting price, stale feed and disapproved product status; processed listing does not guarantee current stock or compatibility.
+
 ### 05. Voice backpressure timeline
 
 ![AxiomCart_Voice_Shopping_Assistant: Voice backpressure timeline](docs/graphics/google-ads/05-governance.svg)
@@ -165,6 +195,12 @@ Voice-first Google Shopping catalog assistant. Existing speech/text orchestratio
 **Concept and architecture.** Cancel downstream work when speech sessions end; do not claim existing streaming support.
 
 **How to read it.** Read from left to right; preserve evidence and state across stages. Components: Audio ingress; Transcription deadline; Agent timeout; Cancel stale response; Stream final audio.
+
+**Step-by-step workflow:** Set a session deadline at audio ingress, bound transcription and agent calls, cancel stale work when session ends and avoid speaking a superseded response.
+
+**How to adapt the current repository:** Reuse current provider boundaries and checkpoint thread IDs. Add cancellation propagation and streaming/backpressure only if implemented and tested separately.
+
+**Outputs, failure handling and validation:** Test timeout, disconnect and overlapping requests; don't claim current streaming support merely from the diagram.
 
 ### 06. Checkout approval boundary
 
@@ -174,6 +210,12 @@ Voice-first Google Shopping catalog assistant. Existing speech/text orchestratio
 
 **How to read it.** Read from left to right; preserve evidence and state across stages. Components: Suggested cart; Revalidate price and stock; Bind cart snapshot; Explicit approval; Checkout-like handoff.
 
+**Step-by-step workflow:** Construct a proposed cart from grounded items, re-read authoritative stock/price, bind approval to immutable cart snapshot and proceed only with explicit approval.
+
+**How to adapt the current repository:** Reuse existing checkout-like HITL and Saga boundary; Merchant listing context is not payment authorization or live Ads execution.
+
+**Outputs, failure handling and validation:** Test changed price, stale approval, duplicate checkout and cancelled voice session; require reapproval after material changes.
+
 ### 07. Grounding decision table
 
 ![AxiomCart_Voice_Shopping_Assistant: Grounding decision table](docs/graphics/google-ads/07-use-case.svg)
@@ -181,6 +223,12 @@ Voice-first Google Shopping catalog assistant. Existing speech/text orchestratio
 **Concept and architecture.** Separate ranking from authoritative inventory and policy verification.
 
 **How to read it.** Compare the individual criteria; cells are not numerical measurements. Components: Catalog relevance; Stock freshness; Compatibility proof; Policy citation; Price verification; Abstain if unknown.
+
+**Step-by-step workflow:** For each recommendation check catalog relevance, explicit compatibility, current availability, price provenance and policy citation before answer generation.
+
+**How to adapt the current repository:** Reuse Product and Support outputs; add structured verification fields and evaluator gate as a proposed enhancement rather than assume an existing evaluator.
+
+**Outputs, failure handling and validation:** Return unknown attributes explicitly; verify retrieval accuracy separately from factual correctness and stock freshness.
 
 ### 08. Shopping campaign context
 
@@ -190,6 +238,12 @@ Voice-first Google Shopping catalog assistant. Existing speech/text orchestratio
 
 **How to read it.** Nodes are domain entities and links are proposed associations or dependencies. Components: Merchant product; Shopping listing; Campaign metadata; Store variant; Inventory service.
 
+**Step-by-step workflow:** Associate merchant product IDs with read-only Shopping campaign/product-group metadata through explicit resource mapping; retain store variant and inventory linkage.
+
+**How to adapt the current repository:** Add a separate Ads metadata adapter; avoid letting campaign association affect truthful compatibility or inventory facts.
+
+**Outputs, failure handling and validation:** Test missing listing link, mismatched region and unavailable Ads scope; no campaign or bidding mutations.
+
 ### 09. Spoken product example
 
 ![AxiomCart_Voice_Shopping_Assistant: Spoken product example](docs/graphics/google-ads/09-domain-controls.svg)
@@ -198,6 +252,12 @@ Voice-first Google Shopping catalog assistant. Existing speech/text orchestratio
 
 **How to read it.** Read from left to right; preserve evidence and state across stages. Components: Find compatible lens; Transcribe query; Retrieve camera model; Check compatibility; Speak recommendation.
 
+**Step-by-step workflow:** For 'which lens fits my camera?', transcribe and resolve exact camera model, retrieve candidate lenses, check mount/compatibility fact, compare inventory, speak cited recommendation.
+
+**How to adapt the current repository:** Reuse voice router and Product Agent; proposed relationship traversal supplies explicit mount-to-lens evidence alongside RAG.
+
+**Outputs, failure handling and validation:** If camera model or compatibility is unknown, clarify or abstain; no unsupported purchase recommendation.
+
 ### 10. Voice and RAG evaluation
 
 ![AxiomCart_Voice_Shopping_Assistant: Voice and RAG evaluation](docs/graphics/google-ads/10-domain-validation.svg)
@@ -205,3 +265,10 @@ Voice-first Google Shopping catalog assistant. Existing speech/text orchestratio
 **Concept and architecture.** Use synthetic speech and catalog fixtures; no measured service-level results claimed.
 
 **How to read it.** Compare the individual criteria; cells are not numerical measurements. Components: Speech intent accuracy; Catalog retrieval recall; Mixed-query join; Stock freshness; Approval safety; Latency.
+
+**Step-by-step workflow:** Create synthetic voice prompts, catalog variants, policy questions and mixed intents. Script provider responses and replay checkpointed workflow; verify approval is required.
+
+**How to adapt the current repository:** Extend test fixtures with mock Merchant responses and typed graph compatibility cases. Benchmark speech, retrieval and response latency independently.
+
+**Outputs, failure handling and validation:** Track intent accuracy, product recall, evidence correctness, approval safety and timeout behavior; no measured Google service SLA.
+
