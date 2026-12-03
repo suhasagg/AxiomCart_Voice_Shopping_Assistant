@@ -122,44 +122,86 @@ For real voice, set `OFFLINE_MODE=false` and `OPENAI_API_KEY`. Never commit keys
 ## Discussion prompts
 Explanation of why a graph is preferable to a single mega-agent; how reducers avoid races in parallel branches; how you resume an interrupted graph safely; how approval binds to a specific cart snapshot; why RAG cannot be authoritative for price; how you stop catalog prompt injection; how checkpoint retention interacts with privacy; how voice streaming changes backpressure/cancellation; how you measure retrieval separately from generation; and how you migrate embedding models without downtime.
 
-## Google Shopping applicability — proposed reference design
+## Google Ads engineering — repository-specific visual design gallery
 
-![AxiomCart: Google Shopping architecture and proposed catalog relationship graph](docs/graphics/google-ads-reference.svg)
+Voice-first Google Shopping catalog assistant. Existing speech/text orchestration with product catalog RAG, policy support and checkpointing; product graph and Merchant Center integration are proposed. These ten diagrams describe independent conceptual proposals, not live Google integration, production deployment, measured results or affiliation.
 
-This conceptual extension connects Merchant Center listings, store inventory and Shopping campaign metadata. The illustrated knowledge graph and Google integrations are **proposed**, not claims of implemented GraphRAG or live Google connectivity. This is an independent portfolio project, not affiliated with or endorsed by Google.
+### 01. Voice shopping sequence
 
-## Google Ads engineering — detailed visual reference gallery
+![AxiomCart_Voice_Shopping_Assistant: Voice shopping sequence](docs/graphics/google-ads/01-system-architecture.svg)
 
-Eight conceptual diagrams describe proposed Google Ads or Shopping extensions. The knowledge graph and external connectors shown are design targets, not claims of existing integrations, measured results or Google affiliation.
+**Concept and architecture.** Voice input passes through the same authorization and grounding boundaries as text.
 
-### End-to-end reference architecture
+**How to read it.** Read from left to right; preserve evidence and state across stages. Components: Spoken query; Speech-to-text; Intent router; Product and support retrieval; Speech response.
 
-![End-to-end reference architecture](docs/graphics/google-ads/01-system-architecture.svg)
+### 02. Catalog compatibility graph
 
-### Typed advertising knowledge graph
+![AxiomCart_Voice_Shopping_Assistant: Catalog compatibility graph](docs/graphics/google-ads/02-knowledge-graph.svg)
 
-![Typed advertising knowledge graph](docs/graphics/google-ads/02-knowledge-graph.svg)
+**Concept and architecture.** Proposed typed product relationship layer supplements existing vector catalog RAG.
 
-### Bounded multi-agent reasoning
+**How to read it.** Nodes are domain entities and links are proposed associations or dependencies. Components: Product; Variant; Accessory; Merchant listing; Inventory record; Compatibility fact.
 
-![Bounded multi-agent reasoning](docs/graphics/google-ads/03-agent-workflow.svg)
+### 03. Mixed intent fan-out
 
-### Data ingestion and freshness
+![AxiomCart_Voice_Shopping_Assistant: Mixed intent fan-out](docs/graphics/google-ads/03-agent-workflow.svg)
 
-![Data ingestion and freshness](docs/graphics/google-ads/04-data-pipeline.svg)
+**Concept and architecture.** Mixed requests require both outputs; policy and product evidence remain distinct.
 
-### Security and human approval
+**How to read it.** Branches are separate inputs or analyses that must be reconciled downstream. Components: Shopping request; Product agent; Support agent; Synthesizer.
 
-![Security and human approval](docs/graphics/google-ads/05-governance.svg)
+### 04. Merchant feed normalization
 
-### Retrieval, reasoning and SLO plan
+![AxiomCart_Voice_Shopping_Assistant: Merchant feed normalization](docs/graphics/google-ads/04-data-pipeline.svg)
 
-![Retrieval, reasoning and SLO plan](docs/graphics/google-ads/06-evaluation.svg)
+**Concept and architecture.** Proposed feed mapping must reconcile variants, availability and currency.
 
-### Advertising decision walkthrough
+**How to read it.** The upper row contains sources; the lower row represents mapping and analysis. Components: Merchant Center feed; Store catalog; Inventory service; Canonical product ID; Versioned product evidence; Catalog retrieval.
 
-![Advertising decision walkthrough](docs/graphics/google-ads/07-use-case.svg)
+### 05. Voice backpressure timeline
 
-### Google Cloud deployment blueprint
+![AxiomCart_Voice_Shopping_Assistant: Voice backpressure timeline](docs/graphics/google-ads/05-governance.svg)
 
-![Google Cloud deployment blueprint](docs/graphics/google-ads/08-cloud-deployment.svg)
+**Concept and architecture.** Cancel downstream work when speech sessions end; do not claim existing streaming support.
+
+**How to read it.** Read from left to right; preserve evidence and state across stages. Components: Audio ingress; Transcription deadline; Agent timeout; Cancel stale response; Stream final audio.
+
+### 06. Checkout approval boundary
+
+![AxiomCart_Voice_Shopping_Assistant: Checkout approval boundary](docs/graphics/google-ads/06-evaluation.svg)
+
+**Concept and architecture.** Never treat spoken intent or retrieved price as payment authorization; no Ads mutations.
+
+**How to read it.** Read from left to right; preserve evidence and state across stages. Components: Suggested cart; Revalidate price and stock; Bind cart snapshot; Explicit approval; Checkout-like handoff.
+
+### 07. Grounding decision table
+
+![AxiomCart_Voice_Shopping_Assistant: Grounding decision table](docs/graphics/google-ads/07-use-case.svg)
+
+**Concept and architecture.** Separate ranking from authoritative inventory and policy verification.
+
+**How to read it.** Compare the individual criteria; cells are not numerical measurements. Components: Catalog relevance; Stock freshness; Compatibility proof; Policy citation; Price verification; Abstain if unknown.
+
+### 08. Shopping campaign context
+
+![AxiomCart_Voice_Shopping_Assistant: Shopping campaign context](docs/graphics/google-ads/08-cloud-deployment.svg)
+
+**Concept and architecture.** Read-only Ads context is a proposed extension; no ads targeting or purchase actions.
+
+**How to read it.** Nodes are domain entities and links are proposed associations or dependencies. Components: Merchant product; Shopping listing; Campaign metadata; Store variant; Inventory service.
+
+### 09. Spoken product example
+
+![AxiomCart_Voice_Shopping_Assistant: Spoken product example](docs/graphics/google-ads/09-domain-controls.svg)
+
+**Concept and architecture.** Only recommend accessories supported by catalog facts; ask when camera model is ambiguous.
+
+**How to read it.** Read from left to right; preserve evidence and state across stages. Components: Find compatible lens; Transcribe query; Retrieve camera model; Check compatibility; Speak recommendation.
+
+### 10. Voice and RAG evaluation
+
+![AxiomCart_Voice_Shopping_Assistant: Voice and RAG evaluation](docs/graphics/google-ads/10-domain-validation.svg)
+
+**Concept and architecture.** Use synthetic speech and catalog fixtures; no measured service-level results claimed.
+
+**How to read it.** Compare the individual criteria; cells are not numerical measurements. Components: Speech intent accuracy; Catalog retrieval recall; Mixed-query join; Stock freshness; Approval safety; Latency.
