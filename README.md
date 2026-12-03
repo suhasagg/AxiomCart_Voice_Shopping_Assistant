@@ -272,3 +272,106 @@ Google integration references: [Google Ads reporting](https://developers.google.
 
 **Outputs, failure handling and validation:** Track intent accuracy, product recall, evidence correctness, approval safety and timeout behavior; no measured Google service SLA.
 
+## Meta / Facebook engineering — repository-specific visual gallery
+
+**Voice shopping with Meta business catalog and handoff.** Reuse LangGraph product/support specialists, catalog RAG, voice adapters, checkpointing and checkout-like approval. Add approved Meta catalog read and optional business messaging draft as proposed interfaces.
+
+Independent proposed adaptations; no live Meta integration, official affiliation, internal architecture or measured outcomes claimed. Validate API version, app review, permissions and platform terms before implementing.
+
+### 01. Voice-to-catalog request
+
+![AxiomCart_Voice_Shopping_Assistant: Voice-to-catalog request](docs/graphics/meta-facebook/01-voice-to-catalog-request.svg)
+
+**Concept and step-by-step workflow:** Transcribe voice, resolve exact product variant, retrieve candidates and verify catalog facts before speech synthesis.
+
+**Diagram reading guide:** Spoken question → Speech transcription → Product intent → Catalog evidence → Spoken answer. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Reuse current voice adapters and Product Agent; add approved Meta business catalog ingestion under retrieval.
+
+**Expected outputs, failure handling and validation:** Ask when transcription/model ambiguous; never invent stock or product fit.
+
+### 02. Catalog compatibility relations
+
+![AxiomCart_Voice_Shopping_Assistant: Catalog compatibility relations](docs/graphics/meta-facebook/02-catalog-compatibility-relations.svg)
+
+**Concept and step-by-step workflow:** Use explicit product-to-accessory compatibility facts to verify candidate suggestions; store listing mapping separately from authoritative stock.
+
+**Diagram reading guide:** Retailer SKU → Catalog listing; Retailer SKU → Variant; Retailer SKU → Accessory; Accessory → Specification; Variant → Inventory evidence. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Add typed relationship projection alongside current vector RAG; map permitted Meta catalog item IDs to store SKUs.
+
+**Expected outputs, failure handling and validation:** Reject unknown compatibility and stale inventory; semantic similarity is not proof.
+
+### 03. Product and support synchronization
+
+![AxiomCart_Voice_Shopping_Assistant: Product and support synchronization](docs/graphics/meta-facebook/03-product-and-support-synchronization.svg)
+
+**Concept and step-by-step workflow:** Route catalog and policy tasks independently and wait for both outputs; preserve distinct evidence before synthesis.
+
+**Diagram reading guide:** Mixed voice query → Product agent; Mixed voice query → Support agent; Product agent → Grounded synthesis; Support agent → Grounded synthesis. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Reuse existing StateGraph routing and synthesizer; ensure barrier for new catalog adapter results.
+
+**Expected outputs, failure handling and validation:** Slow branch or missing policy cannot produce unsupported complete answer.
+
+### 04. Retailer catalog sync
+
+![AxiomCart_Voice_Shopping_Assistant: Retailer catalog sync](docs/graphics/meta-facebook/04-retailer-catalog-sync.svg)
+
+**Concept and step-by-step workflow:** Read approved catalog metadata, reconcile item and variant identifiers, currency, region and update timestamp with store inventory.
+
+**Diagram reading guide:** Approved Meta catalog → Store SKU mapping → Normalize variant fields → Validate inventory → Promote retrieval snapshot. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Add read adapter and staged index import; retailer is authority for checkout price and stock.
+
+**Expected outputs, failure handling and validation:** Reject conflicting SKU and partial imports; catalog listing is not a transaction guarantee.
+
+### 05. Voice-to-business handoff
+
+![AxiomCart_Voice_Shopping_Assistant: Voice-to-business handoff](docs/graphics/meta-facebook/05-voice-to-business-handoff.svg)
+
+**Concept and step-by-step workflow:** If user wants contact, show exact retailer account and drafted message, obtain explicit confirmation, and hand off through approved business channel only.
+
+**Diagram reading guide:** Voice inquiry → Resolve chosen retailer → Prepare draft → Confirm recipient and text → Manual or approved handoff. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Reuse approval and provider abstractions; add draft-only WhatsApp/Messenger business adapter, not personal account access.
+
+**Expected outputs, failure handling and validation:** No unrequested messages or duplicate sends; changed content needs new approval.
+
+### 06. Checkout and inventory boundary
+
+![AxiomCart_Voice_Shopping_Assistant: Checkout and inventory boundary](docs/graphics/meta-facebook/06-checkout-and-inventory-boundary.svg)
+
+**Concept and step-by-step workflow:** Revalidate authoritative stock and price before binding user decision to exact cart; order initiation remains separate from product suggestion.
+
+**Diagram reading guide:** Proposed cart → Refresh stock and price → Bind cart snapshot → Explicit approval → Order handoff. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Reuse current HITL checkout-like path and idempotent provider boundary; Meta catalog does not authorize payment.
+
+**Expected outputs, failure handling and validation:** Test changed price, duplicated callback and stale approval; no live commerce action claimed.
+
+### 07. Voice shopping decision checks
+
+![AxiomCart_Voice_Shopping_Assistant: Voice shopping decision checks](docs/graphics/meta-facebook/07-voice-shopping-decision-checks.svg)
+
+**Concept and step-by-step workflow:** Check each factual and authorization dimension independently before speaking a response or preparing action.
+
+**Diagram reading guide:** Independent dimensions: Speech intent; Variant match; Compatibility fact; Current price; Policy citation; Handoff permission. No measured values are implied.
+
+**How to adapt the current repository:** Extend existing Product/Support result contracts with source timestamp and explicit unknowns; add proposed evaluator gate if required.
+
+**Expected outputs, failure handling and validation:** No invented compatibility, stock or payment authority; separate retrieval and speech metrics.
+
+### 08. Voice commerce validation
+
+![AxiomCart_Voice_Shopping_Assistant: Voice commerce validation](docs/graphics/meta-facebook/08-voice-commerce-validation.svg)
+
+**Concept and step-by-step workflow:** Use synthetic voice prompts and catalog/return-policy fixtures, script model/provider outputs and inspect actual action state.
+
+**Diagram reading guide:** Independent dimensions: Transcription ambiguity; Catalog recall; Mixed branch join; Stale stock; Cancelled session; Approval replay. No measured values are implied.
+
+**How to adapt the current repository:** Extend current tests with mock Meta catalog and business handoff, no real messages.
+
+**Expected outputs, failure handling and validation:** Gate on correct refusal and no unintended side effects; no platform performance claim.
+
+Official references: [Meta developer docs](https://developers.facebook.com/docs/) · [Graph API](https://developers.facebook.com/docs/graph-api/overview/) · [WhatsApp Business Platform](https://developers.facebook.com/documentation/business-messaging/whatsapp/overview).
